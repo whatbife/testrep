@@ -13,4 +13,5 @@ export const CropFloodTolerance = {
   baixa: 'baixa',
   media: 'media',
   alta: 'alta',
+  muito_alta: 'muito_alta',
 } as const;

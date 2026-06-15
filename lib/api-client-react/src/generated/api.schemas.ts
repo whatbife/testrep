@@ -46,6 +46,7 @@ export const CropFloodTolerance = {
   baixa: 'baixa',
   media: 'media',
   alta: 'alta',
+  muito_alta: 'muito_alta',
 } as const;
 
 export type CropEconomicPotential = typeof CropEconomicPotential[keyof typeof CropEconomicPotential];
@@ -240,6 +241,52 @@ export interface Recommendation {
   createdAt: string;
 }
 
+export interface MunicipalityListItem {
+  id: number;
+  name: string;
+  district: string;
+  region: string;
+}
+
+export type LocationDataMunicipality = {
+  id: number;
+  name: string;
+  district: string;
+  region: string;
+  lat: number;
+  lng: number;
+  altitude: number;
+};
+
+export type LocationDataClimate = {
+  /** mm/year */
+  annualRainfall: number;
+  /** Average annual °C */
+  avgTemp: number;
+  rainfallSource: string;
+  tempSource: string;
+};
+
+export type LocationDataSoil = {
+  typicalSoils: string[];
+  /** @nullable */
+  suggestion?: string | null;
+  /**
+     * DGT COS2018 land use classification
+     * @nullable
+     */
+  landUseClass?: string | null;
+  /** @nullable */
+  landUseSource?: string | null;
+};
+
+export interface LocationData {
+  municipality: LocationDataMunicipality;
+  climate: LocationDataClimate;
+  soil: LocationDataSoil;
+  region: string;
+}
+
 export type RecommendationSummaryTopCropsItem = {
   cropName: string;
   recommendationCount: number;
@@ -262,4 +309,11 @@ export interface RecommendationSummary {
   /** How often each constraint (REN, REA, high fire risk) appears */
   constraintFrequency: RecommendationSummaryConstraintFrequency;
 }
+
+export type GetLocationDataParams = {
+/**
+ * IPMA globalIdLocal for the municipality
+ */
+municipalityId: number;
+};
 

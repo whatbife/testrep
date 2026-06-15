@@ -29,7 +29,7 @@ export const ListCropsResponseItem = zod.object({
   "description": zod.string(),
   "fireResistance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "droughtTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
-  "floodTolerance": zod.enum(['baixa', 'media', 'alta']),
+  "floodTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "minRainfall": zod.number().describe('mm\/year'),
   "maxRainfall": zod.number(),
   "minTemp": zod.number().describe('Average annual °C'),
@@ -61,7 +61,7 @@ export const GetCropResponse = zod.object({
   "description": zod.string(),
   "fireResistance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "droughtTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
-  "floodTolerance": zod.enum(['baixa', 'media', 'alta']),
+  "floodTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "minRainfall": zod.number().describe('mm\/year'),
   "maxRainfall": zod.number(),
   "minTemp": zod.number().describe('Average annual °C'),
@@ -250,7 +250,7 @@ export const ListRecommendationsResponseItem = zod.object({
   "description": zod.string(),
   "fireResistance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "droughtTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
-  "floodTolerance": zod.enum(['baixa', 'media', 'alta']),
+  "floodTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "minRainfall": zod.number().describe('mm\/year'),
   "maxRainfall": zod.number(),
   "minTemp": zod.number().describe('Average annual °C'),
@@ -334,7 +334,7 @@ export const GetRecommendationResponse = zod.object({
   "description": zod.string(),
   "fireResistance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "droughtTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
-  "floodTolerance": zod.enum(['baixa', 'media', 'alta']),
+  "floodTolerance": zod.enum(['baixa', 'media', 'alta', 'muito_alta']),
   "minRainfall": zod.number().describe('mm\/year'),
   "maxRainfall": zod.number(),
   "minTemp": zod.number().describe('Average annual °C'),
@@ -381,6 +381,51 @@ export const GetRecommendationSummaryResponse = zod.object({
   "reaPlots": zod.number().optional(),
   "irrigatedPlots": zod.number().optional()
 }).describe('How often each constraint (REN, REA, high fire risk) appears')
+})
+
+
+/**
+ * @summary List Portuguese municipalities available for climate lookup
+ */
+export const ListMunicipalitiesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "district": zod.string(),
+  "region": zod.string()
+})
+export const ListMunicipalitiesResponse = zod.array(ListMunicipalitiesResponseItem)
+
+
+/**
+ * @summary Get climate (IPMA) and soil/land-use (DGT COS2018) data for a municipality
+ */
+export const GetLocationDataQueryParams = zod.object({
+  "municipalityId": zod.coerce.number().describe('IPMA globalIdLocal for the municipality')
+})
+
+export const GetLocationDataResponse = zod.object({
+  "municipality": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "district": zod.string(),
+  "region": zod.string(),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "altitude": zod.number()
+}),
+  "climate": zod.object({
+  "annualRainfall": zod.number().describe('mm\/year'),
+  "avgTemp": zod.number().describe('Average annual °C'),
+  "rainfallSource": zod.string(),
+  "tempSource": zod.string()
+}),
+  "soil": zod.object({
+  "typicalSoils": zod.array(zod.string()),
+  "suggestion": zod.string().nullish(),
+  "landUseClass": zod.string().nullish().describe('DGT COS2018 land use classification'),
+  "landUseSource": zod.string().nullish()
+}),
+  "region": zod.string()
 })
 
 

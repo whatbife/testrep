@@ -22,7 +22,10 @@ import type {
 import type {
   Crop,
   CropStat,
+  GetLocationDataParams,
   HealthStatus,
+  LocationData,
+  MunicipalityListItem,
   Plot,
   PlotInput,
   PlotUpdate,
@@ -1002,6 +1005,167 @@ export function useGetRecommendationSummary<TData = Awaited<ReturnType<typeof ge
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetRecommendationSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListMunicipalitiesUrl = () => {
+
+
+
+
+  return `/api/location/municipalities`
+}
+
+/**
+ * @summary List Portuguese municipalities available for climate lookup
+ */
+export const listMunicipalities = async ( options?: RequestInit): Promise<MunicipalityListItem[]> => {
+
+  return customFetch<MunicipalityListItem[]>(getListMunicipalitiesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMunicipalitiesQueryKey = () => {
+    return [
+    `/api/location/municipalities`
+    ] as const;
+    }
+
+
+export const getListMunicipalitiesQueryOptions = <TData = Awaited<ReturnType<typeof listMunicipalities>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMunicipalities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMunicipalitiesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMunicipalities>>> = ({ signal }) => listMunicipalities({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMunicipalities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMunicipalitiesQueryResult = NonNullable<Awaited<ReturnType<typeof listMunicipalities>>>
+export type ListMunicipalitiesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List Portuguese municipalities available for climate lookup
+ */
+
+export function useListMunicipalities<TData = Awaited<ReturnType<typeof listMunicipalities>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMunicipalities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMunicipalitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetLocationDataUrl = (params: GetLocationDataParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/location/data?${stringifiedParams}` : `/api/location/data`
+}
+
+/**
+ * @summary Get climate (IPMA) and soil/land-use (DGT COS2018) data for a municipality
+ */
+export const getLocationData = async (params: GetLocationDataParams, options?: RequestInit): Promise<LocationData> => {
+
+  return customFetch<LocationData>(getGetLocationDataUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocationDataQueryKey = (params?: GetLocationDataParams,) => {
+    return [
+    `/api/location/data`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLocationDataQueryOptions = <TData = Awaited<ReturnType<typeof getLocationData>>, TError = ErrorType<void>>(params: GetLocationDataParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocationDataQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocationData>>> = ({ signal }) => getLocationData(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocationDataQueryResult = NonNullable<Awaited<ReturnType<typeof getLocationData>>>
+export type GetLocationDataQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get climate (IPMA) and soil/land-use (DGT COS2018) data for a municipality
+ */
+
+export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocationData>>, TError = ErrorType<void>>(
+ params: GetLocationDataParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocationDataQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -16,6 +16,8 @@ tags:
     description: Crop catalog operations
   - name: plots
     description: Plot/exploration management
+  - name: location
+    description: Municipality lookup and climate/soil data from IPMA and DGT
 
 paths:
   /healthz:
@@ -236,6 +238,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/RecommendationSummary"
 
+  /location/municipalities:
+    get:
+      operationId: listMunicipalities
+      tags: [location]
+      summary: List Portuguese municipalities available for climate lookup
+      responses:
+        "200":
+          description: List of municipalities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MunicipalityListItem"
+
+  /location/data:
+    get:
+      operationId: getLocationData
+      tags: [location]
+      summary: Get climate (IPMA) and soil/land-use (DGT COS2018) data for a municipality
+      parameters:
+        - in: query
+          name: municipalityId
+          required: true
+          schema:
+            type: integer
+          description: IPMA globalIdLocal for the municipality
+      responses:
+        "200":
+          description: Climate and soil data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationData"
+        "400":
+          description: Bad request
+        "404":
+          description: Municipality not found
+
   /crops/stats:
     get:
       operationId: getCropStats
@@ -286,7 +327,7 @@ components:
           enum: [baixa, media, alta, muito_alta]
         floodTolerance:
           type: string
-          enum: [baixa, media, alta]
+          enum: [baixa, media, alta, muito_alta]
         minRainfall:
           type: integer
           description: mm/year
@@ -464,6 +505,73 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    MunicipalityListItem:
+      type: object
+      required: [id, name, district, region]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        district:
+          type: string
+        region:
+          type: string
+
+    LocationData:
+      type: object
+      required: [municipality, climate, soil, region]
+      properties:
+        municipality:
+          type: object
+          required: [id, name, district, region, lat, lng, altitude]
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            district:
+              type: string
+            region:
+              type: string
+            lat:
+              type: number
+            lng:
+              type: number
+            altitude:
+              type: integer
+        climate:
+          type: object
+          required: [annualRainfall, avgTemp, rainfallSource, tempSource]
+          properties:
+            annualRainfall:
+              type: integer
+              description: mm/year
+            avgTemp:
+              type: number
+              description: Average annual °C
+            rainfallSource:
+              type: string
+            tempSource:
+              type: string
+        soil:
+          type: object
+          required: [typicalSoils]
+          properties:
+            typicalSoils:
+              type: array
+              items:
+                type: string
+            suggestion:
+              type: ["string", "null"]
+            landUseClass:
+              type: ["string", "null"]
+              description: DGT COS2018 land use classification
+            landUseSource:
+              type: ["string", "null"]
+        region:
+          type: string
 
     RecommendationSummary:
       type: object
