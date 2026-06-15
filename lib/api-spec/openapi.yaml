@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Recomendador de Culturas API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: recommendations
+    description: Recommendation operations
+  - name: crops
+    description: Crop catalog operations
+  - name: plots
+    description: Plot/exploration management
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,226 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /crops:
+    get:
+      operationId: listCrops
+      tags: [crops]
+      summary: List all crops in the catalog
+      responses:
+        "200":
+          description: List of crops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Crop"
+
+  /crops/{id}:
+    get:
+      operationId: getCrop
+      tags: [crops]
+      summary: Get a single crop by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Crop details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crop"
+        "404":
+          description: Not found
+
+  /plots:
+    get:
+      operationId: listPlots
+      tags: [plots]
+      summary: List saved plots
+      responses:
+        "200":
+          description: List of plots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plot"
+    post:
+      operationId: createPlot
+      tags: [plots]
+      summary: Save a new plot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlotInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plot"
+
+  /plots/{id}:
+    get:
+      operationId: getPlot
+      tags: [plots]
+      summary: Get a plot by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plot"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePlot
+      tags: [plots]
+      summary: Update a plot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlotUpdate"
+      responses:
+        "200":
+          description: Updated plot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plot"
+    delete:
+      operationId: deletePlot
+      tags: [plots]
+      summary: Delete a plot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /recommendations:
+    get:
+      operationId: listRecommendations
+      tags: [recommendations]
+      summary: List all saved recommendations
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+    post:
+      operationId: createRecommendation
+      tags: [recommendations]
+      summary: Submit plot conditions and get crop recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationInput"
+      responses:
+        "201":
+          description: Recommendation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /recommendations/{id}:
+    get:
+      operationId: getRecommendation
+      tags: [recommendations]
+      summary: Get a recommendation by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteRecommendation
+      tags: [recommendations]
+      summary: Delete a recommendation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /recommendations/summary:
+    get:
+      operationId: getRecommendationSummary
+      tags: [recommendations]
+      summary: Aggregated stats - top recommended crops and constraint frequency
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationSummary"
+
+  /crops/stats:
+    get:
+      operationId: getCropStats
+      tags: [crops]
+      summary: Stats per crop type and category
+      responses:
+        "200":
+          description: Crop stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CropStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +261,237 @@ components:
       required:
         - status
 
+    Crop:
+      type: object
+      required: [id, name, type, category, description, fireResistance, droughtTolerance, floodTolerance, minRainfall, maxRainfall, minTemp, maxTemp, maxSlope, soilTypes, aspects]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        scientificName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [agricola, florestal, pastagem, horticola]
+        category:
+          type: string
+        description:
+          type: string
+        fireResistance:
+          type: string
+          enum: [baixa, media, alta, muito_alta]
+        droughtTolerance:
+          type: string
+          enum: [baixa, media, alta, muito_alta]
+        floodTolerance:
+          type: string
+          enum: [baixa, media, alta]
+        minRainfall:
+          type: integer
+          description: mm/year
+        maxRainfall:
+          type: integer
+        minTemp:
+          type: number
+          description: Average annual °C
+        maxTemp:
+          type: number
+        maxSlope:
+          type: integer
+          description: Max slope in %
+        soilTypes:
+          type: array
+          items:
+            type: string
+        aspects:
+          type: array
+          items:
+            type: string
+          description: Suitable solar aspects
+        economicPotential:
+          type: string
+          enum: [baixo, medio, alto, muito_alto]
+        subsidyEligible:
+          type: boolean
+        legislationNotes:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+
+    CropStat:
+      type: object
+      required: [type, count, topCrop]
+      properties:
+        type:
+          type: string
+        count:
+          type: integer
+        topCrop:
+          type: string
+
+    PlotConditions:
+      type: object
+      required: [soilType, region, slope, aspect, altitude, annualRainfall, avgTemp, irrigationAvailable, fireRisk]
+      properties:
+        soilType:
+          type: string
+          enum: [argiloso, arenoso, franco, franco_argiloso, franco_arenoso, humifero, calcario, xistoso, granítico]
+        region:
+          type: string
+          enum: [norte, centro, alentejo, algarve, ribatejo, beira_interior, tras_os_montes]
+        slope:
+          type: integer
+          description: Slope in %
+        aspect:
+          type: string
+          enum: [N, NE, E, SE, S, SW, W, NW, plano]
+        altitude:
+          type: integer
+          description: Altitude in meters
+        annualRainfall:
+          type: integer
+          description: mm/year
+        avgTemp:
+          type: number
+          description: Average annual temperature °C
+        irrigationAvailable:
+          type: boolean
+        fireRisk:
+          type: string
+          enum: [baixo, medio, alto, muito_alto]
+        pdmRestrictions:
+          type: ["string", "null"]
+          description: PDM/PMOT land use restrictions
+        ren:
+          type: boolean
+          description: Is the plot within REN (Reserva Ecológica Nacional)?
+        rea:
+          type: boolean
+          description: Is the plot within REA (Reserva Agrícola Nacional)?
+        notes:
+          type: ["string", "null"]
+
+    PlotInput:
+      type: object
+      required: [name, conditions]
+      properties:
+        name:
+          type: string
+        area:
+          type: ["number", "null"]
+          description: Area in hectares
+        conditions:
+          $ref: "#/components/schemas/PlotConditions"
+
+    PlotUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        area:
+          type: ["number", "null"]
+        conditions:
+          $ref: "#/components/schemas/PlotConditions"
+
+    Plot:
+      type: object
+      required: [id, name, conditions, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        area:
+          type: ["number", "null"]
+        conditions:
+          $ref: "#/components/schemas/PlotConditions"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    RecommendedCrop:
+      type: object
+      required: [crop, score, suitabilityLabel, justification, caveats]
+      properties:
+        crop:
+          $ref: "#/components/schemas/Crop"
+        score:
+          type: number
+          description: Suitability score 0-100
+        suitabilityLabel:
+          type: string
+          enum: [muito_adequada, adequada, moderadamente_adequada, pouco_adequada]
+        justification:
+          type: string
+        caveats:
+          type: array
+          items:
+            type: string
+        restrictedByLegislation:
+          type: boolean
+
+    RecommendationInput:
+      type: object
+      required: [conditions]
+      properties:
+        plotId:
+          type: ["integer", "null"]
+        plotName:
+          type: ["string", "null"]
+        conditions:
+          $ref: "#/components/schemas/PlotConditions"
+
+    Recommendation:
+      type: object
+      required: [id, conditions, results, createdAt]
+      properties:
+        id:
+          type: integer
+        plotId:
+          type: ["integer", "null"]
+        plotName:
+          type: ["string", "null"]
+        conditions:
+          $ref: "#/components/schemas/PlotConditions"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendedCrop"
+        createdAt:
+          type: string
+          format: date-time
+
+    RecommendationSummary:
+      type: object
+      required: [totalRecommendations, topCrops, constraintFrequency]
+      properties:
+        totalRecommendations:
+          type: integer
+        topCrops:
+          type: array
+          items:
+            type: object
+            required: [cropName, recommendationCount, avgScore]
+            properties:
+              cropName:
+                type: string
+              recommendationCount:
+                type: integer
+              avgScore:
+                type: number
+        constraintFrequency:
+          type: object
+          description: How often each constraint (REN, REA, high fire risk) appears
+          properties:
+            highFireRisk:
+              type: integer
+            renPlots:
+              type: integer
+            reaPlots:
+              type: integer
+            irrigatedPlots:
+              type: integer
