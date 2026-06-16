@@ -13,6 +13,7 @@ export * from './cropFireResistance';
 export * from './cropFloodTolerance';
 export * from './cropStat';
 export * from './cropType';
+export * from './getLocationByCoordsParams';
 export * from './getLocationDataParams';
 export * from './healthStatus';
 export * from './locationData';

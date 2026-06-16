@@ -253,6 +253,34 @@ paths:
                 items:
                   $ref: "#/components/schemas/MunicipalityListItem"
 
+  /location/coords:
+    get:
+      operationId: getLocationByCoords
+      tags: [location]
+      summary: Get climate and soil data for a clicked lat/lng point (nearest municipality + DGT)
+      parameters:
+        - in: query
+          name: lat
+          required: true
+          schema:
+            type: number
+          description: Latitude (Portugal range 36-42.5)
+        - in: query
+          name: lng
+          required: true
+          schema:
+            type: number
+          description: Longitude (Portugal range -10 to -6)
+      responses:
+        "200":
+          description: Climate and soil data for nearest municipality
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationData"
+        "400":
+          description: Coordinates out of Portugal bounds
+
   /location/data:
     get:
       operationId: getLocationData

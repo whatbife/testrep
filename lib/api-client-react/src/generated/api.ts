@@ -22,6 +22,7 @@ import type {
 import type {
   Crop,
   CropStat,
+  GetLocationByCoordsParams,
   GetLocationDataParams,
   HealthStatus,
   LocationData,
@@ -1082,6 +1083,90 @@ export function useListMunicipalities<TData = Awaited<ReturnType<typeof listMuni
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListMunicipalitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetLocationByCoordsUrl = (params: GetLocationByCoordsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/location/coords?${stringifiedParams}` : `/api/location/coords`
+}
+
+/**
+ * @summary Get climate and soil data for a clicked lat/lng point (nearest municipality + DGT)
+ */
+export const getLocationByCoords = async (params: GetLocationByCoordsParams, options?: RequestInit): Promise<LocationData> => {
+
+  return customFetch<LocationData>(getGetLocationByCoordsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocationByCoordsQueryKey = (params?: GetLocationByCoordsParams,) => {
+    return [
+    `/api/location/coords`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLocationByCoordsQueryOptions = <TData = Awaited<ReturnType<typeof getLocationByCoords>>, TError = ErrorType<void>>(params: GetLocationByCoordsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocationByCoords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocationByCoordsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocationByCoords>>> = ({ signal }) => getLocationByCoords(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocationByCoords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocationByCoordsQueryResult = NonNullable<Awaited<ReturnType<typeof getLocationByCoords>>>
+export type GetLocationByCoordsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get climate and soil data for a clicked lat/lng point (nearest municipality + DGT)
+ */
+
+export function useGetLocationByCoords<TData = Awaited<ReturnType<typeof getLocationByCoords>>, TError = ErrorType<void>>(
+ params: GetLocationByCoordsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocationByCoords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocationByCoordsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

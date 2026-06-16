@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
+import { MapPicker } from "@/components/map-picker";
 
 const steps = [
   { id: 1, title: "Localização", icon: MapPin },
@@ -119,22 +120,53 @@ function StepIndicator({ currentStep }: { currentStep: number }) {
   );
 }
 
+type AutofillPayload = {
+  region: string;
+  altitude: number;
+  annualRainfall: number;
+  avgTemp: number;
+  soilType: string;
+  soilSuggestion: string | null | undefined;
+  landUseClass: string | null | undefined;
+  landUseSource: string | null | undefined;
+  municipalityName: string;
+  district: string;
+  lat?: number;
+  lng?: number;
+};
+
+type LocationApiResponse = {
+  municipality: { name: string; district: string; altitude: number; lat: number; lng: number };
+  climate: { annualRainfall: number; avgTemp: number; rainfallSource: string; tempSource: string };
+  soil: { typicalSoils: string[]; suggestion: string | null; landUseClass: string | null; landUseSource: string | null };
+  region: string;
+};
+
+async function fetchLocationData(url: string): Promise<AutofillPayload> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Erro ao carregar dados");
+  const data = (await res.json()) as LocationApiResponse;
+  return {
+    region: data.region,
+    altitude: data.municipality.altitude,
+    annualRainfall: data.climate.annualRainfall,
+    avgTemp: data.climate.avgTemp,
+    soilType: data.soil.suggestion ?? data.soil.typicalSoils[0] ?? "franco",
+    soilSuggestion: data.soil.suggestion,
+    landUseClass: data.soil.landUseClass,
+    landUseSource: data.soil.landUseSource,
+    municipalityName: data.municipality.name,
+    district: data.municipality.district,
+    lat: data.municipality.lat,
+    lng: data.municipality.lng,
+  };
+}
+
 // Municipality picker with auto-fill from IPMA + DGT
 function MunicipalityAutofill({
   onFill,
 }: {
-  onFill: (data: {
-    region: string;
-    altitude: number;
-    annualRainfall: number;
-    avgTemp: number;
-    soilType: string;
-    soilSuggestion: string | null | undefined;
-    landUseClass: string | null | undefined;
-    landUseSource: string | null | undefined;
-    municipalityName: string;
-    district: string;
-  }) => void;
+  onFill: (data: AutofillPayload) => void;
 }) {
   const { data: municipalities } = useListMunicipalities();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -153,27 +185,9 @@ function MunicipalityAutofill({
     if (!selectedId) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/location/data?municipalityId=${selectedId}`);
-      if (!res.ok) throw new Error("Erro ao carregar dados");
-      const data = await res.json() as {
-        municipality: { name: string; district: string; altitude: number };
-        climate: { annualRainfall: number; avgTemp: number; rainfallSource: string; tempSource: string };
-        soil: { typicalSoils: string[]; suggestion: string | null; landUseClass: string | null; landUseSource: string | null };
-        region: string;
-      };
-      onFill({
-        region: data.region,
-        altitude: data.municipality.altitude,
-        annualRainfall: data.climate.annualRainfall,
-        avgTemp: data.climate.avgTemp,
-        soilType: data.soil.suggestion ?? data.soil.typicalSoils[0] ?? "franco",
-        soilSuggestion: data.soil.suggestion,
-        landUseClass: data.soil.landUseClass,
-        landUseSource: data.soil.landUseSource,
-        municipalityName: data.municipality.name,
-        district: data.municipality.district,
-      });
-      setFilled(`${data.municipality.name}, ${data.municipality.district}`);
+      const payload = await fetchLocationData(`/api/location/data?municipalityId=${selectedId}`);
+      onFill(payload);
+      setFilled(`${payload.municipalityName}, ${payload.district}`);
     } catch {
       // silent
     } finally {
@@ -242,15 +256,35 @@ function MunicipalityAutofill({
 
 function Step1({
   conditions, set, autofillData,
-  onAutofill,
+  onAutofill, onMapPick, mapLoading, pinnedCoords,
 }: {
   conditions: Conditions;
   set: (k: keyof Conditions, v: unknown) => void;
   autofillData: { landUseClass?: string | null; landUseSource?: string | null; district?: string } | null;
-  onAutofill: (data: Parameters<React.ComponentProps<typeof MunicipalityAutofill>["onFill"]>[0]) => void;
+  onAutofill: (data: AutofillPayload) => void;
+  onMapPick: (lat: number, lng: number) => void;
+  mapLoading: boolean;
+  pinnedCoords: { lat: number; lng: number } | null;
 }) {
   return (
     <div className="space-y-5">
+      <div className="space-y-2">
+        <Label className="flex items-center gap-1.5 text-sm font-semibold">
+          <MapPin className="w-4 h-4 text-primary" />
+          Marcar parcela no mapa
+        </Label>
+        <p className="text-xs text-muted-foreground -mt-1">
+          Clique em qualquer ponto de Portugal para obter dados IPMA + DGT automaticamente.
+        </p>
+        <MapPicker onPick={onMapPick} loading={mapLoading} pinnedCoords={pinnedCoords} />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="flex-1 h-px bg-border" />
+        <span className="text-xs text-muted-foreground px-2">ou selecionar por concelho</span>
+        <div className="flex-1 h-px bg-border" />
+      </div>
+
       <MunicipalityAutofill onFill={onAutofill} />
 
       {autofillData?.landUseClass && (
@@ -297,9 +331,7 @@ function Step1({
           <p className="text-xs text-muted-foreground">0% = plano • 30% = acentuado • 60%+ = muito acentuado</p>
         </div>
         <div className="space-y-1.5">
-          <Label className="flex items-center gap-1.5">
-            Altitude (m)
-          </Label>
+          <Label>Altitude (m)</Label>
           <Input
             type="number" min={0} max={2000}
             value={conditions.altitude}
@@ -511,6 +543,8 @@ export default function Recomendar() {
     district?: string;
     municipalityName?: string;
   } | null>(null);
+  const [mapLoading, setMapLoading] = useState(false);
+  const [pinnedCoords, setPinnedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const createMutation = useCreateRecommendation();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
@@ -519,11 +553,7 @@ export default function Recomendar() {
 
   const set = (k: keyof Conditions, v: unknown) => setConditions((c) => ({ ...c, [k]: v }));
 
-  const handleAutofill = (data: {
-    region: string; altitude: number; annualRainfall: number; avgTemp: number;
-    soilType: string; soilSuggestion?: string | null; landUseClass?: string | null;
-    landUseSource?: string | null; municipalityName: string; district: string;
-  }) => {
+  const applyAutofill = (data: AutofillPayload) => {
     setConditions((c) => ({
       ...c,
       region: data.region,
@@ -539,6 +569,21 @@ export default function Recomendar() {
       district: data.district,
       municipalityName: data.municipalityName,
     });
+    if (data.lat != null && data.lng != null) {
+      setPinnedCoords({ lat: data.lat, lng: data.lng });
+    }
+  };
+
+  const handleMapPick = async (lat: number, lng: number) => {
+    setMapLoading(true);
+    try {
+      const payload = await fetchLocationData(`/api/location/coords?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`);
+      applyAutofill(payload);
+    } catch {
+      // silent — map click fails gracefully
+    } finally {
+      setMapLoading(false);
+    }
   };
 
   const handleSubmit = () => {
@@ -656,7 +701,15 @@ export default function Recomendar() {
                 <Label>Nome da parcela (opcional)</Label>
                 <Input placeholder="Ex: Herdade do Vale, Quinta da Serra..." value={plotName} onChange={(e) => setPlotName(e.target.value)} />
               </div>
-              <Step1 conditions={conditions} set={set} autofillData={autofillData} onAutofill={handleAutofill} />
+              <Step1
+                conditions={conditions}
+                set={set}
+                autofillData={autofillData}
+                onAutofill={applyAutofill}
+                onMapPick={handleMapPick}
+                mapLoading={mapLoading}
+                pinnedCoords={pinnedCoords}
+              />
             </div>
           )}
           {step === 2 && <Step2 conditions={conditions} set={set} autofillData={autofillData} />}

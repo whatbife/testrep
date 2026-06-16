@@ -397,6 +397,40 @@ export const ListMunicipalitiesResponse = zod.array(ListMunicipalitiesResponseIt
 
 
 /**
+ * @summary Get climate and soil data for a clicked lat/lng point (nearest municipality + DGT)
+ */
+export const GetLocationByCoordsQueryParams = zod.object({
+  "lat": zod.coerce.number().describe('Latitude (Portugal range 36-42.5)'),
+  "lng": zod.coerce.number().describe('Longitude (Portugal range -10 to -6)')
+})
+
+export const GetLocationByCoordsResponse = zod.object({
+  "municipality": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "district": zod.string(),
+  "region": zod.string(),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "altitude": zod.number()
+}),
+  "climate": zod.object({
+  "annualRainfall": zod.number().describe('mm\/year'),
+  "avgTemp": zod.number().describe('Average annual °C'),
+  "rainfallSource": zod.string(),
+  "tempSource": zod.string()
+}),
+  "soil": zod.object({
+  "typicalSoils": zod.array(zod.string()),
+  "suggestion": zod.string().nullish(),
+  "landUseClass": zod.string().nullish().describe('DGT COS2018 land use classification'),
+  "landUseSource": zod.string().nullish()
+}),
+  "region": zod.string()
+})
+
+
+/**
  * @summary Get climate (IPMA) and soil/land-use (DGT COS2018) data for a municipality
  */
 export const GetLocationDataQueryParams = zod.object({

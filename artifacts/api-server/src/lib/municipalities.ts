@@ -164,6 +164,27 @@ export function getMunicipalityById(id: number): Municipality | undefined {
   return MUNICIPALITIES_LIST.find((m) => m.id === id);
 }
 
+// Haversine distance in km
+function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function getNearestMunicipality(lat: number, lng: number): Municipality {
+  let nearest = MUNICIPALITIES_LIST[0]!;
+  let minDist = Infinity;
+  for (const m of MUNICIPALITIES_LIST) {
+    const d = haversine(lat, lng, m.lat, m.lng);
+    if (d < minDist) { minDist = d; nearest = m; }
+  }
+  return nearest;
+}
+
 // Map DGT COS2018 land use class to soil type suggestion
 export function cosClassToSoilSuggestion(cosLabel: string): string | null {
   const lc = cosLabel.toLowerCase();

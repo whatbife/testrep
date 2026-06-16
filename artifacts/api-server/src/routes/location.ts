@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { MUNICIPALITIES_LIST, getMunicipalityById, cosClassToSoilSuggestion } from "../lib/municipalities.js";
+import { MUNICIPALITIES_LIST, getMunicipalityById, getNearestMunicipality, cosClassToSoilSuggestion } from "../lib/municipalities.js";
 
 const router = Router();
 
@@ -109,6 +109,70 @@ router.get("/location/data", async (req, res) => {
       landUseSource: cosSource ? "DGT COS 2018" : null,
     },
     region: muni.region,
+  });
+});
+
+// Helper: shared DGT WMS lookup
+async function fetchDgtLandUse(lat: number, lng: number): Promise<{ landUseClass: string | null; soilSuggestion: string | null; source: boolean }> {
+  try {
+    const delta = 0.1;
+    const bbox = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`;
+    const dgtUrl = `https://geo2.dgterritorio.gov.pt/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&QUERY_LAYERS=COS2018%3ACOS2018v2&LAYERS=COS2018%3ACOS2018v2&INFO_FORMAT=application%2Fjson&FEATURE_COUNT=1&X=50&Y=50&SRS=EPSG%3A4326&WIDTH=101&HEIGHT=101&BBOX=${encodeURIComponent(bbox)}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const dgtRes = await fetch(dgtUrl, { signal: controller.signal });
+    clearTimeout(timeout);
+    if (dgtRes.ok) {
+      const dgtData = (await dgtRes.json()) as { features?: Array<{ properties: Record<string, string> }> };
+      if (dgtData.features && dgtData.features.length > 0) {
+        const props = dgtData.features[0]!.properties;
+        const landUseClass = props["COS18n4_L"] ?? props["COS18n3_L"] ?? props["COS18n2_L"] ?? props["COS18n1_L"] ?? null;
+        if (landUseClass) {
+          return { landUseClass, soilSuggestion: cosClassToSoilSuggestion(landUseClass), source: true };
+        }
+      }
+    }
+  } catch { /* best-effort */ }
+  return { landUseClass: null, soilSuggestion: null, source: false };
+}
+
+// GET /location/coords?lat={lat}&lng={lng}
+// Returns LocationData for the nearest municipality + DGT lookup at exact coordinates
+router.get("/location/coords", async (req, res) => {
+  const lat = parseFloat(req.query["lat"] as string);
+  const lng = parseFloat(req.query["lng"] as string);
+  if (isNaN(lat) || isNaN(lng) || lat < 36 || lat > 42.5 || lng < -10 || lng > -6) {
+    res.status(400).json({ error: "lat/lng out of Portugal bounds or invalid" });
+    return;
+  }
+
+  const muni = getNearestMunicipality(lat, lng);
+  const { landUseClass, soilSuggestion, source: cosSource } = await fetchDgtLandUse(lat, lng);
+
+  res.json({
+    municipality: {
+      id: muni.id,
+      name: muni.name,
+      district: muni.district,
+      region: muni.region,
+      lat: muni.lat,
+      lng: muni.lng,
+      altitude: muni.altitude,
+    },
+    climate: {
+      annualRainfall: muni.normRainfall,
+      avgTemp: muni.normTemp,
+      rainfallSource: "IPMA normais 1981-2010",
+      tempSource: "IPMA normais 1981-2010",
+    },
+    soil: {
+      typicalSoils: muni.typicalSoils,
+      suggestion: soilSuggestion ?? muni.typicalSoils[0] ?? null,
+      landUseClass,
+      landUseSource: cosSource ? "DGT COS 2018" : null,
+    },
+    region: muni.region,
+    clickedCoords: { lat, lng },
   });
 });
 

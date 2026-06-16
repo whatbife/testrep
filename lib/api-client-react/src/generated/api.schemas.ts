@@ -310,6 +310,17 @@ export interface RecommendationSummary {
   constraintFrequency: RecommendationSummaryConstraintFrequency;
 }
 
+export type GetLocationByCoordsParams = {
+/**
+ * Latitude (Portugal range 36-42.5)
+ */
+lat: number;
+/**
+ * Longitude (Portugal range -10 to -6)
+ */
+lng: number;
+};
+
 export type GetLocationDataParams = {
 /**
  * IPMA globalIdLocal for the municipality
