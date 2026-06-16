@@ -24,6 +24,8 @@ export const cropsTable = pgTable("crops", {
   economicPotential: text("economic_potential").notNull().default("medio"),
   subsidyEligible: boolean("subsidy_eligible").notNull().default(false),
   legislationNotes: text("legislation_notes"),
+  operations: jsonb("operations").$type<{ name: string; timing: string; notes?: string }[]>(),
+  cycleInfo: text("cycle_info"),
   imageUrl: text("image_url"),
 });
 

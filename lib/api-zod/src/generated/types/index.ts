@@ -11,6 +11,7 @@ export * from './cropDroughtTolerance';
 export * from './cropEconomicPotential';
 export * from './cropFireResistance';
 export * from './cropFloodTolerance';
+export * from './cropOperationsItem';
 export * from './cropStat';
 export * from './cropType';
 export * from './getLocationByCoordsParams';

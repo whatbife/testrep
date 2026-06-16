@@ -42,6 +42,12 @@ export const ListCropsResponseItem = zod.object({
   "economicPotential": zod.enum(['baixo', 'medio', 'alto', 'muito_alto']).optional(),
   "subsidyEligible": zod.boolean().optional(),
   "legislationNotes": zod.string().nullish(),
+  "cycleInfo": zod.string().nullish().describe('Production cycle \/ rotation duration summary'),
+  "operations": zod.array(zod.object({
+  "name": zod.string(),
+  "timing": zod.string(),
+  "notes": zod.string().nullish()
+})).nullish().describe('Key cultural operations in chronological order (ICNF PROF \/ DRAP)'),
   "imageUrl": zod.string().nullish()
 })
 export const ListCropsResponse = zod.array(ListCropsResponseItem)
@@ -76,6 +82,12 @@ export const GetCropResponse = zod.object({
   "economicPotential": zod.enum(['baixo', 'medio', 'alto', 'muito_alto']).optional(),
   "subsidyEligible": zod.boolean().optional(),
   "legislationNotes": zod.string().nullish(),
+  "cycleInfo": zod.string().nullish().describe('Production cycle \/ rotation duration summary'),
+  "operations": zod.array(zod.object({
+  "name": zod.string(),
+  "timing": zod.string(),
+  "notes": zod.string().nullish()
+})).nullish().describe('Key cultural operations in chronological order (ICNF PROF \/ DRAP)'),
   "imageUrl": zod.string().nullish()
 })
 
@@ -267,6 +279,12 @@ export const ListRecommendationsResponseItem = zod.object({
   "economicPotential": zod.enum(['baixo', 'medio', 'alto', 'muito_alto']).optional(),
   "subsidyEligible": zod.boolean().optional(),
   "legislationNotes": zod.string().nullish(),
+  "cycleInfo": zod.string().nullish().describe('Production cycle \/ rotation duration summary'),
+  "operations": zod.array(zod.object({
+  "name": zod.string(),
+  "timing": zod.string(),
+  "notes": zod.string().nullish()
+})).nullish().describe('Key cultural operations in chronological order (ICNF PROF \/ DRAP)'),
   "imageUrl": zod.string().nullish()
 }),
   "score": zod.number().describe('Suitability score 0-100'),
@@ -353,6 +371,12 @@ export const GetRecommendationResponse = zod.object({
   "economicPotential": zod.enum(['baixo', 'medio', 'alto', 'muito_alto']).optional(),
   "subsidyEligible": zod.boolean().optional(),
   "legislationNotes": zod.string().nullish(),
+  "cycleInfo": zod.string().nullish().describe('Production cycle \/ rotation duration summary'),
+  "operations": zod.array(zod.object({
+  "name": zod.string(),
+  "timing": zod.string(),
+  "notes": zod.string().nullish()
+})).nullish().describe('Key cultural operations in chronological order (ICNF PROF \/ DRAP)'),
   "imageUrl": zod.string().nullish()
 }),
   "score": zod.number().describe('Suitability score 0-100'),

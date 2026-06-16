@@ -59,6 +59,13 @@ export const CropEconomicPotential = {
   muito_alto: 'muito_alto',
 } as const;
 
+export type CropOperationsItem = {
+  name: string;
+  timing: string;
+  /** @nullable */
+  notes?: string | null;
+};
+
 export interface Crop {
   id: number;
   name: string;
@@ -89,6 +96,16 @@ export interface Crop {
   subsidyEligible?: boolean;
   /** @nullable */
   legislationNotes?: string | null;
+  /**
+     * Production cycle / rotation duration summary
+     * @nullable
+     */
+  cycleInfo?: string | null;
+  /**
+     * Key cultural operations in chronological order (ICNF PROF / DRAP)
+     * @nullable
+     */
+  operations?: CropOperationsItem[] | null;
   /** @nullable */
   imageUrl?: string | null;
 }

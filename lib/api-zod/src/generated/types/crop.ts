@@ -9,6 +9,7 @@ import type { CropDroughtTolerance } from './cropDroughtTolerance';
 import type { CropEconomicPotential } from './cropEconomicPotential';
 import type { CropFireResistance } from './cropFireResistance';
 import type { CropFloodTolerance } from './cropFloodTolerance';
+import type { CropOperationsItem } from './cropOperationsItem';
 import type { CropType } from './cropType';
 
 export interface Crop {
@@ -41,6 +42,16 @@ export interface Crop {
   subsidyEligible?: boolean;
   /** @nullable */
   legislationNotes?: string | null;
+  /**
+     * Production cycle / rotation duration summary
+     * @nullable
+     */
+  cycleInfo?: string | null;
+  /**
+     * Key cultural operations in chronological order (ICNF PROF / DRAP)
+     * @nullable
+     */
+  operations?: CropOperationsItem[] | null;
   /** @nullable */
   imageUrl?: string | null;
 }

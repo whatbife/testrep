@@ -391,6 +391,22 @@ components:
           type: boolean
         legislationNotes:
           type: ["string", "null"]
+        cycleInfo:
+          type: ["string", "null"]
+          description: Production cycle / rotation duration summary
+        operations:
+          type: ["array", "null"]
+          description: Key cultural operations in chronological order (ICNF PROF / DRAP)
+          items:
+            type: object
+            required: [name, timing]
+            properties:
+              name:
+                type: string
+              timing:
+                type: string
+              notes:
+                type: ["string", "null"]
         imageUrl:
           type: ["string", "null"]
 
