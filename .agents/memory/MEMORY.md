@@ -1,0 +1,1 @@
+- [Crop enum gotchas](crop-enum-gotchas.md) — economicPotential uses masculine endings (alto/medio); resistance/tolerance fields use feminine endings (alta/media). Mismatch = 500 on all crop endpoints.

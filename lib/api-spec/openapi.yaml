@@ -332,7 +332,7 @@ components:
 
     Crop:
       type: object
-      required: [id, name, type, category, description, fireResistance, droughtTolerance, floodTolerance, minRainfall, maxRainfall, minTemp, maxTemp, maxSlope, soilTypes, aspects]
+      required: [id, name, type, category, description, fireResistance, droughtTolerance, floodTolerance, minRainfall, maxRainfall, minTemp, maxTemp, maxSlope, minAltitude, maxAltitude, soilTypes, aspects]
       properties:
         id:
           type: integer
@@ -369,6 +369,12 @@ components:
         maxSlope:
           type: integer
           description: Max slope in %
+        minAltitude:
+          type: integer
+          description: Min altitude in metres (FAO GAEZ / ICNF)
+        maxAltitude:
+          type: integer
+          description: Max altitude in metres (FAO GAEZ / ICNF)
         soilTypes:
           type: array
           items:

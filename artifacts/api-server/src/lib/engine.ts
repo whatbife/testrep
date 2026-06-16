@@ -43,6 +43,18 @@ export function computeRecommendations(
     const caveats: string[] = [];
     let restrictedByLegislation = false;
 
+    // Altitude constraint (FAO GAEZ / ICNF ranges)
+    const minAlt = (crop as Crop & { minAltitude?: number }).minAltitude ?? 0;
+    const maxAlt = (crop as Crop & { maxAltitude?: number }).maxAltitude ?? 1500;
+    if (conditions.altitude < minAlt) {
+      score -= 20;
+      caveats.push(`Altitude (${conditions.altitude} m) abaixo do mínimo recomendado (${minAlt} m)`);
+    } else if (conditions.altitude > maxAlt) {
+      const excess = conditions.altitude - maxAlt;
+      score -= Math.min(30, Math.round(excess / 50) * 5);
+      caveats.push(`Altitude (${conditions.altitude} m) acima do máximo recomendado (${maxAlt} m)`);
+    }
+
     // Slope constraint
     if (conditions.slope > crop.maxSlope) {
       const excess = conditions.slope - crop.maxSlope;

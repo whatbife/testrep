@@ -30,6 +30,10 @@ export interface Crop {
   maxTemp: number;
   /** Max slope in % */
   maxSlope: number;
+  /** Min altitude in metres (FAO GAEZ / ICNF) */
+  minAltitude: number;
+  /** Max altitude in metres (FAO GAEZ / ICNF) */
+  maxAltitude: number;
   soilTypes: string[];
   /** Suitable solar aspects */
   aspects: string[];

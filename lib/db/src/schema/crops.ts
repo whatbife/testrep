@@ -17,6 +17,8 @@ export const cropsTable = pgTable("crops", {
   minTemp: real("min_temp").notNull(),
   maxTemp: real("max_temp").notNull(),
   maxSlope: integer("max_slope").notNull().default(30),
+  minAltitude: integer("min_altitude").notNull().default(0),
+  maxAltitude: integer("max_altitude").notNull().default(1500),
   soilTypes: jsonb("soil_types").notNull().$type<string[]>(),
   aspects: jsonb("aspects").notNull().$type<string[]>(),
   economicPotential: text("economic_potential").notNull().default("medio"),
