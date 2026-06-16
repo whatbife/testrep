@@ -1,12 +1,72 @@
 import { Link } from "wouter";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useGetRecommendationSummary, useGetCropStats } from "@workspace/api-client-react";
 import { Sprout, Trees, ClipboardList, Map, TrendingUp, AlertTriangle, Droplets } from "lucide-react";
+import confetti from "canvas-confetti";
+
+function useEasterEgg() {
+  const timestamps = useRef<{ r?: number; c?: number }>({});
+  const [triggered, setTriggered] = useState(false);
+
+  const fire = useCallback(() => {
+    setTriggered(true);
+    const end = Date.now() + 2200;
+    const colors = ["#4ade80", "#facc15", "#f87171", "#60a5fa", "#c084fc", "#fb923c"];
+    const burst = () => {
+      confetti({
+        particleCount: 14,
+        angle: 60,
+        spread: 70,
+        origin: { x: 0 },
+        colors,
+      });
+      confetti({
+        particleCount: 14,
+        angle: 120,
+        spread: 70,
+        origin: { x: 1 },
+        colors,
+      });
+      if (Date.now() < end) requestAnimationFrame(burst);
+    };
+    burst();
+  }, []);
+
+  const clickR = useCallback(() => {
+    const now = Date.now();
+    timestamps.current.r = now;
+    if (timestamps.current.c && now - timestamps.current.c < 2000) {
+      timestamps.current = {};
+      fire();
+    }
+  }, [fire]);
+
+  const clickC = useCallback(() => {
+    const now = Date.now();
+    timestamps.current.c = now;
+    if (timestamps.current.r && now - timestamps.current.r < 2000) {
+      timestamps.current = {};
+      fire();
+    }
+  }, [fire]);
+
+  const dismiss = useCallback(() => setTriggered(false), []);
+
+  return { clickR, clickC, triggered, dismiss };
+}
 
 export default function Home() {
   const { data: summary } = useGetRecommendationSummary();
   const { data: cropStats } = useGetCropStats();
+  const { clickR, clickC, triggered, dismiss } = useEasterEgg();
+
+  useEffect(() => {
+    if (!triggered) return;
+    const t = setTimeout(dismiss, 4000);
+    return () => clearTimeout(t);
+  }, [triggered, dismiss]);
 
   const typeLabels: Record<string, string> = {
     agricola: "Agrícola",
@@ -17,6 +77,29 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
+      {/* Easter egg popup */}
+      {triggered && (
+        <div
+          onClick={dismiss}
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ pointerEvents: "auto" }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl px-10 py-8 text-center animate-in zoom-in-75 duration-300"
+            style={{ border: "2px solid #4ade80" }}
+          >
+            <p className="text-5xl mb-2">🌱</p>
+            <p
+              className="font-bold tracking-widest text-2xl"
+              style={{ fontFamily: "monospace", color: "#16a34a" }}
+            >
+              whatbife
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Hero */}
       <div className="relative overflow-hidden rounded-2xl bg-primary px-8 py-12 text-primary-foreground">
         <div className="relative z-10 max-w-2xl">
@@ -25,7 +108,7 @@ export default function Home() {
             <span className="text-sm font-medium tracking-wide uppercase">Portugal Agrícola</span>
           </div>
           <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight mb-4">
-            Recomendador<br />de Culturas
+            <span onClick={clickR} style={{ cursor: "inherit" }}>R</span>ecomendador<br />de <span onClick={clickC} style={{ cursor: "inherit" }}>C</span>ulturas
           </h1>
           <p className="text-primary-foreground/80 text-lg mb-8 leading-relaxed">
             Descubra quais as culturas e espécies florestais mais adequadas à sua exploração,
